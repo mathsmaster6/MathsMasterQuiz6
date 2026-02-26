@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MathsMaster 6 NSW – Kahoot Style</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #0f172a;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --danger: #f97373;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: linear-gradient(135deg, #020617 0, #020617 40%, #020617 100%);
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      padding: 20px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+    }
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .role-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .role-btn {
+      flex: 1;
+      min-width: 160px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: #020617;
+      color: var(--text);
+      padding: 10px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0b1120;
+      border-color: transparent;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.35);
+    }
+    .role-btn span.icon { font-size: 1.1rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 16px;
+      min-height: 260px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0b1120;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.35);
+      margin-top: 4px;
+    }
+    .btn.secondary {
+      background: #020617;
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .status.error { color: var(--danger); }
+
+    .pin-display {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-align: center;
+      padding: 10px 0;
+    }
+    .players-list {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      max-height: 140px;
+      overflow: auto;
+    }
+    .players-list div {
+      padding: 2px 0;
+    }
+
+    .question-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1px solid #1f2937;
+      min-height: 80px;
+      font-size: 0.9rem;
+    }
+    .topic-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .question-text {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .timer {
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .answer-btn {
+      border-radius: 12px;
+      border: none;
+      padding: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #0b1120;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 52px;
+    }
+    .a-red { background: #ef4444; }
+    .a-blue { background: #3b82f6; }
+    .a-green { background: #22c55e; }
+    .a-yellow { background: #eab308; }
+
+    .leaderboard {
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.8);
+    }
+    .leaderboard-row.top1 { color: #facc15; }
+    .leaderboard-row.top2 { color: #a5b4fc; }
+    .leaderboard-row.top3 { color: #6ee7b7; }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>MathsMaster 6 NSW</h1>
+    <p class="subtitle">Kahoot‑style Year 6 NSW maths quizzes with PIN rooms, nickname filter, and live leaderboard.</p>
+
+    <div class="role-row">
+      <button class="role-btn active" id="teacherRoleBtn">
+        <span class="icon">👩‍🏫</span>
+        <span>Teacher / Host</span>
+      </button>
+      <button class="role-btn" id="studentRoleBtn">
+        <span class="icon">🧑‍🎓</span>
+        <span>Student / Player</span>
+      </button>
+    </div>
+
+    <div class="grid">
+      <!-- Teacher card -->
+      <div class="card" id="teacherCard">
+        <h2>Teacher Host</h2>
+        <label>Topic</label>
+        <select id="teacherTopic">
+          <option value="fractions">Fractions (MA3‑7NA)</option>
+          <option value="operations">Multiplication (MA3‑6NA)</option>
+          <option value="number">Number (MA3‑4NA)</option>
+        </select>
+
+        <label>Number of questions</label>
+        <input id="teacherCount" type="number" min="5" max="20" value="10">
+
+        <button class="btn" id="createGameBtn">Create Game & PIN</button>
+        <div class="status" id="teacherStatus">Create a game to get a PIN.</div>
+
+        <div id="teacherGameArea" class="hidden">
+          <div class="pin-display" id="pinDisplay">----</div>
+          <div class="players-list" id="playersList"></div>
+
+          <button class="btn" id="startNextQuestionBtn" disabled>Start Game / Next Question</button>
+
+          <div class="question-box" id="teacherQuestionBox">
+            <div class="topic-tag" id="teacherTopicTag"></div>
+            <div class="question-text" id="teacherQuestionText">Questions will appear here.</div>
+            <div class="timer" id="teacherTimer"></div>
+          </div>
+
+          <div class="leaderboard" id="teacherLeaderboard"></div>
+        </div>
+      </div>
+
+      <!-- Student card -->
+      <div class="card" id="studentCard">
+        <h2>Student Player</h2>
+
+        <div id="studentJoinArea">
+          <label>Game PIN</label>
+          <input id="studentPin" type="text" placeholder="e.g. 4829">
+
+          <label>Nickname</label>
+          <input id="studentName" type="text" placeholder="School‑friendly name">
+
+          <button class="btn" id="joinGameBtn">Join Game</button>
+          <div class="status" id="studentStatus">Enter PIN and nickname to join.</div>
+        </div>
+
+        <div id="studentWaitingArea" class="hidden">
+          <div class="status">Joined! Waiting for the teacher to start…</div>
+        </div>
+
+        <div id="studentQuestionArea" class="hidden">
+          <div class="question-box">
+            <div class="topic-tag" id="studentTopicTag"></div>
+            <div class="question-text" id="studentQuestionText"></div>
+            <div class="timer" id="studentTimer"></div>
+          </div>
+          <div class="answers-grid">
+            <button class="answer-btn a-red" data-index="0" id="ans0"></button>
+            <button class="answer-btn a-blue" data-index="1" id="ans1"></button>
+            <button class="answer-btn a-green" data-index="2" id="ans2"></button>
+            <button class="answer-btn a-yellow" data-index="3" id="ans3"></button>
+          </div>
+          <div class="status" id="studentAnswerStatus"></div>
+        </div>
+
+        <div id="studentLeaderboardArea" class="hidden">
+          <h3>Leaderboard</h3>
+          <div class="leaderboard" id="studentLeaderboard"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const teacherRoleBtn = document.getElementById("teacherRoleBtn");
+    const studentRoleBtn = document.getElementById("studentRoleBtn");
+    const teacherCard = document.getElementById("teacherCard");
+    const studentCard = document.getElementById("studentCard");
+
+    teacherRoleBtn.addEventListener("click", () => {
+      teacherRoleBtn.classList.add("active");
+      studentRoleBtn.classList.remove("active");
+      teacherCard.classList.remove("hidden");
+      studentCard.classList.remove("hidden");
+    });
+
+    studentRoleBtn.addEventListener("click", () => {
+      studentRoleBtn.classList.add("active");
+      teacherRoleBtn.classList.remove("active");
+      teacherCard.classList.remove("hidden");
+      studentCard.classList.remove("hidden");
+    });
+
+    // Teacher elements
+    const teacherTopic = document.getElementById("teacherTopic");
+    const teacherCount = document.getElementById("teacherCount");
+    const createGameBtn = document.getElementById("createGameBtn");
+    const teacherStatus = document.getElementById("teacherStatus");
+    const teacherGameArea = document.getElementById("teacherGameArea");
+    const pinDisplay = document.getElementById("pinDisplay");
+    const playersList = document.getElementById("playersList");
+    const startNextQuestionBtn = document.getElementById("startNextQuestionBtn");
+    const teacherQuestionBox = document.getElementById("teacherQuestionBox");
+    const teacherTopicTag = document.getElementById("teacherTopicTag");
+    const teacherQuestionText = document.getElementById("teacherQuestionText");
+    const teacherTimer = document.getElementById("teacherTimer");
+    const teacherLeaderboard = document.getElementById("teacherLeaderboard");
+
+    let currentPin = null;
+    let teacherTimerInterval = null;
+    let studentTimerInterval = null;
+
+    createGameBtn.addEventListener("click", () => {
+      const topic = teacherTopic.value;
+      const count = parseInt(teacherCount.value, 10) || 10;
+      createGameBtn.disabled = true;
+      teacherStatus.textContent = "Creating game…";
+      socket.emit("createGame", { topic, count });
+    });
+
+    socket.on("gameCreated", ({ pin }) => {
+      currentPin = pin;
+      teacherStatus.textContent = "Game created. Share this PIN with students.";
+      pinDisplay.textContent = pin;
+      teacherGameArea.classList.remove("hidden");
+      startNextQuestionBtn.disabled = false;
+    });
+
+    socket.on("playerJoined", (players) => {
+      playersList.innerHTML = "<strong>Players:</strong>";
+      Object.values(players).forEach(p => {
+        const div = document.createElement("div");
+        div.textContent = "• " + p.name;
+        playersList.appendChild(div);
+      });
+    });
+
+    startNextQuestionBtn.addEventListener("click", () => {
+      if (!currentPin) return;
+      socket.emit("startNextQuestion", { pin: currentPin });
+      teacherLeaderboard.innerHTML = "";
+    });
+
+    socket.on("question", (q) => {
+      teacherTopicTag.textContent = q.topic + ` • Question ${q.index}/${q.total}`;
+      teacherQuestionText.textContent = q.text;
+      teacherTimer.textContent = `Time: ${q.timeLimit}s`;
+      startTimer(teacherTimer, q.timeLimit);
+    });
+
+    socket.on("leaderboard", ({ leaderboard }) => {
+      renderLeaderboard(teacherLeaderboard, leaderboard);
+      startNextQuestionBtn.disabled = false;
+    });
+
+    socket.on("gameOver", ({ leaderboard }) => {
+      teacherQuestionText.textContent = "Game over! Final podium:";
+      teacherTimer.textContent = "";
+      renderLeaderboard(teacherLeaderboard, leaderboard, true);
+      startNextQuestionBtn.disabled = true;
+    });
+
+    socket.on("errorMessage", (msg) => {
+      teacherStatus.textContent = msg;
+      teacherStatus.classList.add("error");
+    });
+
+    // Student elements
+    const studentPin = document.getElementById("studentPin");
+    const studentName = document.getElementById("studentName");
+    const joinGameBtn = document.getElementById("joinGameBtn");
+    const studentStatus = document.getElementById("studentStatus");
+    const studentJoinArea = document.getElementById("studentJoinArea");
+    const studentWaitingArea = document.getElementById("studentWaitingArea");
+    const studentQuestionArea = document.getElementById("studentQuestionArea");
+    const studentTopicTag = document.getElementById("studentTopicTag");
+    const studentQuestionText = document.getElementById("studentQuestionText");
+    const studentTimer = document.getElementById("studentTimer");
+    const studentAnswerStatus = document.getElementById("studentAnswerStatus");
+    const studentLeaderboardArea = document.getElementById("studentLeaderboardArea");
+    const studentLeaderboard = document.getElementById("studentLeaderboard");
+
+    const answerButtons = [
+      document.getElementById("ans0"),
+      document.getElementById("ans1"),
+      document.getElementById("ans2"),
+      document.getElementById("ans3")
+    ];
+
+    let questionStartTime = null;
+    let hasAnsweredCurrent = false;
+
+    joinGameBtn.addEventListener("click", () => {
+      const pin = studentPin.value.trim();
+      const name = studentName.value.trim();
+
+      if (!pin || !name) {
+        studentStatus.textContent = "Enter both PIN and nickname.";
+        return;
+      }
+
+      if (!isNameAllowed(name)) {
+        studentStatus.textContent = "Choose a school‑friendly nickname.";
+        return;
+      }
+
+      studentStatus.textContent = "Joining game…";
+      socket.emit("joinGame", { pin, name });
+    });
+
+    socket.on("joinedSuccess", () => {
+      studentJoinArea.classList.add("hidden");
+      studentWaitingArea.classList.remove("hidden");
+      studentStatus.textContent = "";
+    });
+
+    socket.on("errorMessage", (msg) => {
+      studentStatus.textContent = msg;
+      studentStatus.classList.add("error");
+    });
+
+    socket.on("question", (q) => {
+      studentWaitingArea.classList.add("hidden");
+      studentQuestionArea.classList.remove("hidden");
+      studentLeaderboardArea.classList.add("hidden");
+      studentAnswerStatus.textContent = "";
+      hasAnsweredCurrent = false;
+
+      studentTopicTag.textContent = q.topic + ` • Question ${q.index}/${q.total}`;
+      studentQuestionText.textContent = q.text;
+      studentTimer.textContent = `Time: ${q.timeLimit}s`;
+
+      q.options.forEach((opt, i) => {
+        answerButtons[i].textContent = opt;
+        answerButtons[i].disabled = false;
+      });
+
+      questionStartTime = Date.now();
+      startTimer(studentTimer, q.timeLimit);
+    });
+
+    answerButtons.forEach((btn, index) => {
+      btn.addEventListener("click", () => {
+        if (hasAnsweredCurrent) return;
+        hasAnsweredCurrent = true;
+        const timeTaken = (Date.now() - questionStartTime) / 1000;
+        answerButtons.forEach(b => b.disabled = true);
+        studentAnswerStatus.textContent = "Answer submitted!";
+        socket.emit("submitAnswer", {
+          pin: studentPin.value.trim(),
+          answerIndex: index,
+          timeTaken
+        });
+      });
+    });
+
+    socket.on("leaderboard", ({ leaderboard }) => {
+      studentLeaderboardArea.classList.remove("hidden");
+      renderLeaderboard(studentLeaderboard, leaderboard);
+      studentAnswerStatus.textContent += " Waiting for next question…";
+    });
+
+    socket.on("gameOver", ({ leaderboard }) => {
+      studentQuestionArea.classList.add("hidden");
+      studentLeaderboardArea.classList.remove("hidden");
+      renderLeaderboard(studentLeaderboard, leaderboard, true);
+      studentAnswerStatus.textContent = "Game over!";
+    });
+
+    function startTimer(el, seconds) {
+      clearInterval(teacherTimerInterval);
+      clearInterval(studentTimerInterval);
+
+      let remaining = seconds;
+      const isTeacher = el === teacherTimer;
+      const interval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          el.textContent = "Time: 0s";
+          clearInterval(interval);
+        } else {
+          el.textContent = `Time: ${remaining}s`;
+        }
+      }, 1000);
+
+      if (isTeacher) teacherTimerInterval = interval;
+      else studentTimerInterval = interval;
+    }
+
+    function renderLeaderboard(container, leaderboard, podium = false) {
+      container.innerHTML = "";
+      leaderboard.forEach((p, i) => {
+        const row = document.createElement("div");
+        row.className = "leaderboard-row";
+        if (podium) {
+          if (i === 0) row.classList.add("top1");
+          if (i === 1) row.classList.add("top2");
+          if (i === 2) row.classList.add("top3");
+        }
+        row.innerHTML = `<span>${i + 1}. ${p.name}</span><span>${p.score}</span>`;
+        container.appendChild(row);
+      });
+    }
+
+    // Nickname filter
+    function isNameAllowed(name) {
+      const bannedWords = [
+        "fuck","shit","bitch","ass","arse","dick","cock","piss","crap",
+        "slut","whore","cum","sex","porn","nude","boob","balls","wank",
+        "fag","gay","lesbian","kill","die"
+      ];
+      const cleaned = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      if (name.trim().length < 2) return false;
+      if (name.length > 20) return false;
+      if (/^(.)\1{4,}$/.test(cleaned)) return false;
+
+      for (const bad of bannedWords) {
+        if (cleaned.includes(bad)) return false;
+      }
+      return true;
+    }
+  </script>
+</body>
+</html>
